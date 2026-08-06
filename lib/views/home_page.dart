@@ -1,52 +1,74 @@
 import 'package:flutter/material.dart';
-import 'package:test_app/models/apiResponse.dart';
-import 'package:test_app/models/geo_position.dart';
-import 'package:test_app/services/apiService.dart';
-import 'package:test_app/services/dataService.dart';
-import 'package:test_app/services/locationService.dart';
-import 'package:test_app/views/addCityButton.dart';
-import 'package:test_app/views/addCityView.dart';
-import 'package:test_app/views/forcastVIew.dart';
-import 'package:test_app/views/myDrawer.dart';
-import 'package:test_app/views/noDataView.dart';
+import 'package:cloudify/models/apiResponse.dart';
+import 'package:cloudify/models/geo_position.dart';
+import 'package:cloudify/services/apiService.dart';
+import 'package:cloudify/services/dataService.dart';
+import 'package:cloudify/services/locationService.dart';
+import 'package:cloudify/views/addCityButton.dart';
+import 'package:cloudify/views/addCityView.dart';
+import 'package:cloudify/views/forcastVIew.dart';
+import 'package:cloudify/views/myDrawer.dart';
+import 'package:cloudify/views/noDataView.dart';
+import 'package:permission_handler/permission_handler.dart';
 
-class HomePage extends StatefulWidget{
-
+class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
 
   @override
-  State<StatefulWidget> createState(){
+  State<StatefulWidget> createState() {
     return _HomePageState();
   }
 }
 
-class _HomePageState extends State<HomePage>{
+class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   GeoPosition? userPosition;
   ApiResponse? apiResponse;
   List<String> cities = [];
   GeoPosition? positionTocall;
   OverlayEntry? _overlayEntry;
+  bool _isLoading = true;
+  bool _permissionDeniedForever = false;
 
   @override
-  void initState(){
-    getUserLocation();
-    updateCities();
+  void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Attendre que le premier frame soit rendu avant de demander la permission
+    // Sinon l'activité Android n'est pas encore focusée et le dialog ne s'affiche pas
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      getUserLocation();
+    });
+    updateCities();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Auto-retry quand l'utilisateur revient dans l'app (ex: après avoir accordé la permission dans les paramètres)
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        apiResponse == null &&
+        !_isLoading) {
+      getUserLocation();
+    }
   }
 
   //show add city form as modal
-  void _showAddCityOverlay(){
+  void _showAddCityOverlay() {
     _overlayEntry = OverlayEntry(
       builder: (context) => Stack(
         children: [
           Positioned.fill(
             child: GestureDetector(
               onTap: _removeOverlay,
-              child: Container(color: Colors.blue.withOpacity(0.2),),
-            )
+              child: Container(color: Colors.blue.withOpacity(0.2)),
+            ),
           ),
-
-          AddCityView(onAddCity: onAddCity, onClose: _removeOverlay)
+          AddCityView(onAddCity: onAddCity, onClose: _removeOverlay),
         ],
       ),
     );
@@ -54,10 +76,9 @@ class _HomePageState extends State<HomePage>{
     Overlay.of(context).insert(_overlayEntry!);
   }
 
-
   // Build the main UI
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(positionTocall?.city ?? "Cloudify"),
@@ -65,40 +86,79 @@ class _HomePageState extends State<HomePage>{
         centerTitle: true,
       ),
       drawer: Mydrawer(
-        myPosition: userPosition, 
-        cities: cities, 
+        myPosition: userPosition,
+        cities: cities,
         onTap: onTap,
         onDelete: removeCity,
       ),
-      body: Stack(
-        children: [
-          Column(
+      body: SafeArea(
+        child: Stack(
           children: [
-            Expanded(
-              child: (
-                apiResponse == null)
-                ? Nodataview() 
-                : Forcastview(response: apiResponse!)
+            Column(
+              children: [
+                Expanded(
+                  child: _isLoading
+                      ? const Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CircularProgressIndicator(),
+                              SizedBox(height: 16),
+                              Text("Récupération de votre position..."),
+                            ],
+                          ),
+                        )
+                      : (apiResponse == null)
+                          ? Nodataview(
+                              onRetry: getUserLocation,
+                              onOpenSettings: _permissionDeniedForever
+                                  ? () => openAppSettings()
+                                  : null,
+                            )
+                          : RefreshIndicator(
+                              onRefresh: () async => await callApi(),
+                              child: Forcastview(response: apiResponse!),
+                            ),
+                ),
+              ],
             ),
+            if (!_isLoading) AddCityButton(onPressed: _showAddCityOverlay),
           ],
         ),
-        AddCityButton(onPressed: _showAddCityOverlay),
-        ],    
-      )
+      ),
     );
   }
 
-
-
   // Get user location
-  getUserLocation() async{
-    final loc = await Locationservice().getCity();
-    if (loc !=null){
+  getUserLocation() async {
+    try {
       setState(() {
-        userPosition = loc;
-        positionTocall = loc;
+        _isLoading = true;
+        _permissionDeniedForever = false;
       });
-      callApi();
+      final loc = await Locationservice().getCity();
+      if (loc != null) {
+        setState(() {
+          userPosition = loc;
+          positionTocall = loc;
+        });
+        await callApi();
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } on LocationPermissionPermanentlyDeniedException {
+      // Permission bloquée → afficher le bouton "Ouvrir les paramètres"
+      setState(() {
+        _permissionDeniedForever = true;
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      print("Erreur getUserLocation : $e");
     }
   }
 
@@ -109,50 +169,51 @@ class _HomePageState extends State<HomePage>{
   }
 
   //call api
-  callApi() async{
-    if(positionTocall ==null) return;
-    apiResponse = await Apiservice().callApi(positionTocall!);
+  callApi() async {
+    if (positionTocall == null) return;
+    try {
+      apiResponse = await Apiservice().callApi(positionTocall!);
+    } catch (e) {
+      print("Erreur callApi : $e");
+    }
     setState(() {
+      _isLoading = false;
     });
   }
 
   //remove keyboard
-  removeKeboard(){
+  removeKeboard() {
     FocusScope.of(context).requestFocus(FocusNode());
   }
 
   // Handle drawer item tap
-  onTap(String string) async{
+  onTap(String string) async {
     Navigator.of(context).pop();
     removeKeboard();
-    if(string == userPosition?.city){
+    if (string == userPosition?.city) {
       positionTocall = userPosition;
-
       callApi();
     } else {
       positionTocall = await Locationservice().getCoordFromCity(string);
       callApi();
     }
-
   }
 
   // Handle add city
-  onAddCity(String string) async{
+  onAddCity(String string) async {
     await Dataservice().addCity(string);
-     await updateCities();
-     setState(() {
-       
-     });
+    await updateCities();
+    setState(() {});
   }
 
   //remove city
-  removeCity(String string) async{
+  removeCity(String string) async {
     Dataservice().removeCity(string).then((onSucces) => updateCities());
     removeKeboard();
   }
 
   //update cities
-  updateCities() async{
+  updateCities() async {
     cities = await Dataservice().getCities();
     setState(() {});
   }

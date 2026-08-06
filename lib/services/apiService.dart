@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart';
-import 'package:test_app/models/apiResponse.dart';
-import 'package:test_app/models/geo_position.dart';
+import 'package:cloudify/models/apiResponse.dart';
+import 'package:cloudify/models/geo_position.dart';
 
 class Apiservice {
   final baseUrl = dotenv.env['BASE_URL'];

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:test_app/views/home_page.dart';
+import 'package:cloudify/views/home_page.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 Future main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName:".env");
+  await dotenv.load(fileName: ".env");
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(const MyApp());
 }
@@ -26,17 +26,13 @@ class MyApp extends StatelessWidget {
             color: Theme.of(context).primaryColor,
           ),
           headlineMedium: TextStyle(
-             fontSize: 30, 
-             color: Theme.of(context).primaryColorDark
+            fontSize: 30,
+            color: Theme.of(context).primaryColorDark,
           ),
-          headlineSmall: TextStyle(
-            fontSize: 20,
-            fontStyle: FontStyle.italic
-          )
-        )
+          headlineSmall: TextStyle(fontSize: 20, fontStyle: FontStyle.italic),
         ),
+      ),
       home: HomePage(),
     );
   }
 }
-

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:test_app/models/apiResponse.dart';
-import 'package:test_app/services/dataConverter.dart';
+import 'package:cloudify/models/apiResponse.dart';
+import 'package:cloudify/services/dataConverter.dart';
 
 // ignore: must_be_immutable
-class Currentweather extends StatelessWidget{
+class Currentweather extends StatelessWidget {
   Forcast forecast;
 
   Currentweather({required this.forecast});
@@ -11,9 +11,9 @@ class Currentweather extends StatelessWidget{
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
-   return Container(
+    return Container(
       width: size.width,
-      height: size.height/3,
+      height: size.height / 3,
       padding: EdgeInsets.all(8),
       child: Column(
         children: [
@@ -21,9 +21,11 @@ class Currentweather extends StatelessWidget{
             mainAxisSize: MainAxisSize.max,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Image.network(Dataconverter().formIcon(forecast.weather.first.icon)),
+              Image.network(
+                Dataconverter().formIcon(forecast.weather.first.icon),
+              ),
               Text(
-                "${(forecast.main.temp - 273.15).toStringAsFixed(1)}°C", 
+                "${(forecast.main.temp - 273.15).toStringAsFixed(1)}°C",
                 style: Theme.of(context).textTheme.headlineLarge,
               ),
             ],
@@ -32,13 +34,13 @@ class Currentweather extends StatelessWidget{
           Text(
             forecast.weather.first.description,
             style: Theme.of(context).textTheme.headlineMedium,
-            ),
+          ),
           Text(
-            "Min: ${(forecast.main.temp_min -273.15).toStringAsFixed(1)}°C - Max: ${(forecast.main.temp_max - 273.15).toStringAsFixed(1)}°C",
+            "Min: ${(forecast.main.temp_min - 273.15).toStringAsFixed(1)}°C - Max: ${(forecast.main.temp_max - 273.15).toStringAsFixed(1)}°C",
             style: Theme.of(context).textTheme.headlineSmall,
-            ),
+          ),
         ],
       ),
-   );
+    );
   }
 }

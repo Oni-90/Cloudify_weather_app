@@ -1,33 +1,38 @@
 import 'package:flutter/material.dart';
-import 'package:test_app/models/apiResponse.dart';
-import 'package:test_app/models/groupedWeather.dart';
-import 'package:test_app/services/dataConverter.dart';
-import 'package:test_app/views/currentWeather.dart';
-import 'package:test_app/views/dailyTile.dart';
-import 'package:test_app/views/noDataView.dart';
+import 'package:cloudify/models/apiResponse.dart';
+import 'package:cloudify/models/groupedWeather.dart';
+import 'package:cloudify/services/dataConverter.dart';
+import 'package:cloudify/views/currentWeather.dart';
+import 'package:cloudify/views/dailyTile.dart';
+import 'package:cloudify/views/noDataView.dart';
 
-class Forcastview extends StatelessWidget{
+class Forcastview extends StatelessWidget {
   final ApiResponse response;
 
   Forcastview({required this.response});
 
-@override
+  @override
   Widget build(BuildContext context) {
     List<Groupedweather> byDay = Dataconverter().byDay(response);
 
     if (response.list.isEmpty || byDay.isEmpty) {
       return Center(child: Nodataview());
     }
-   return Column(
-      children: [
-        Currentweather(forecast: response.list.first),
-        Expanded(
-          child: ListView.builder(
-            itemBuilder: ((context, index) => Dailytile(day: byDay[index])),
-            itemCount: (byDay.length),
-          ),
-        )
 
+    return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        // Météo actuelle en header
+        SliverToBoxAdapter(
+          child: Currentweather(forecast: response.list.first),
+        ),
+        // Liste des jours
+        SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) => Dailytile(day: byDay[index]),
+            childCount: byDay.length,
+          ),
+        ),
       ],
     );
   }

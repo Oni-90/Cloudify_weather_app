@@ -1,6 +1,6 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:test_app/models/apiResponse.dart';
-import 'package:test_app/models/groupedWeather.dart';
+import 'package:cloudify/models/apiResponse.dart';
+import 'package:cloudify/models/groupedWeather.dart';
 
 class Dataconverter {
   List<Map<String,dynamic>> mappableList(List<dynamic> list){

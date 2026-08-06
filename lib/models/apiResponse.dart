@@ -1,4 +1,4 @@
-import 'package:test_app/services/dataConverter.dart';
+import 'package:cloudify/services/dataConverter.dart';
 
 class ApiResponse {
   String cod;
@@ -8,15 +8,18 @@ class ApiResponse {
 
   ApiResponse(this.cod, this.message, this.cnt, this.list);
 
-  ApiResponse.fromJson(Map<String, dynamic> map):
-    cod = map ['cod'],
-    message = map ['message'],
-    cnt = map['cnt'],
-    list = Dataconverter().mappableList(map['list']).map((e) => Forcast.fromJson(e)).toList();
+  ApiResponse.fromJson(Map<String, dynamic> map)
+    : cod = map['cod'],
+      message = map['message'],
+      cnt = map['cnt'],
+      list = Dataconverter()
+          .mappableList(map['list'])
+          .map((e) => Forcast.fromJson(e))
+          .toList();
 }
 
 /// Weather forecast data
-class Forcast{
+class Forcast {
   int dt;
   Main main;
   List<Weather> weather;
@@ -32,21 +35,24 @@ class Forcast{
     this.wind,
     this.clouds,
     this.visibility,
-    this.dt_txt
+    this.dt_txt,
   );
 
-  Forcast.fromJson(Map<String, dynamic> map):
-    dt = map['dt'],
-    main = Main.fromJson(map['main']),
-    weather = Dataconverter().mappableList(map['weather']).map((e) => Weather.fromJson(e)).toList(),
-    wind = Wind.fromJson(map['wind']),
-    clouds = Clouds.fromJson(map['clouds']),
-    visibility = map['visibility'],
-    dt_txt = map['dt_txt'];
+  Forcast.fromJson(Map<String, dynamic> map)
+    : dt = map['dt'],
+      main = Main.fromJson(map['main']),
+      weather = Dataconverter()
+          .mappableList(map['weather'])
+          .map((e) => Weather.fromJson(e))
+          .toList(),
+      wind = Wind.fromJson(map['wind']),
+      clouds = Clouds.fromJson(map['clouds']),
+      visibility = map['visibility'],
+      dt_txt = map['dt_txt'];
 }
 
 /// Weather data for a specific day
-class Main{
+class Main {
   double temp;
   double feels_like;
   double temp_min;
@@ -66,48 +72,42 @@ class Main{
     this.sea_level,
     this.grnd_level,
     this.humidity,
-    this.temp_kf
+    this.temp_kf,
   );
-  
-  Main.fromJson(Map<String,dynamic> map):
-    temp = map['temp'].toDouble(),
-    feels_like = map['feels_like'].toDouble(),
-    temp_min = map['temp_min'].toDouble(),
-    temp_max = map['temp_max'].toDouble(),
-    pressure = map['pressure'].toDouble(),
-    sea_level = map['sea_level'].toDouble(),
-    grnd_level = map['grnd_level'].toDouble(),
-    humidity = map['humidity'].toDouble(),
-    temp_kf = map['temp_kf'].toDouble();
+
+  Main.fromJson(Map<String, dynamic> map)
+    : temp = map['temp'].toDouble(),
+      feels_like = map['feels_like'].toDouble(),
+      temp_min = map['temp_min'].toDouble(),
+      temp_max = map['temp_max'].toDouble(),
+      pressure = map['pressure'].toDouble(),
+      sea_level = map['sea_level'].toDouble(),
+      grnd_level = map['grnd_level'].toDouble(),
+      humidity = map['humidity'].toDouble(),
+      temp_kf = map['temp_kf'].toDouble();
 }
 
-class Weather{
+class Weather {
   int id;
   String main;
   String description;
-  String  icon;
+  String icon;
 
-  Weather(
-    this.id,
-    this.main,
-    this.description,
-    this.icon
-  );
+  Weather(this.id, this.main, this.description, this.icon);
 
-  Weather.fromJson(Map<String,dynamic> map):
-    id = map['id'],
-    main = map['main'],
-    description = map['description'],
-    icon = map['icon'];
+  Weather.fromJson(Map<String, dynamic> map)
+    : id = map['id'],
+      main = map['main'],
+      description = map['description'],
+      icon = map['icon'];
 }
 
-class Clouds{
+class Clouds {
   int all;
 
   Clouds(this.all);
 
-  Clouds.fromJson(Map<String,dynamic> map):
-    all = map['all'];
+  Clouds.fromJson(Map<String, dynamic> map) : all = map['all'];
 }
 
 class Wind {
@@ -115,16 +115,10 @@ class Wind {
   int deg;
   double gust;
 
-  Wind(
-    this.speed,
-    this.deg,
-    this.gust
-  );
+  Wind(this.speed, this.deg, this.gust);
 
-  Wind.fromJson(Map<String, dynamic> map):
-    speed = map['speed'].toDouble(),
-    deg = map['deg'],
-    gust = map['gust'].toDouble();
+  Wind.fromJson(Map<String, dynamic> map)
+    : speed = map['speed'].toDouble(),
+      deg = map['deg'],
+      gust = map['gust'].toDouble();
 }
-
-
